@@ -16,14 +16,16 @@ Built for two players (me and one friend) to actually play together, and doublin
 
 BepInEx is installed, the plugin loads, and a Harmony patch on the game's own code proves hooking works — verified end-to-end in-game, not just compiling. See [`NOTES.md`](NOTES.md) for the exact patch target, gotchas hit along the way (e.g. `Debug.Log` not reaching BepInEx's disk log by default), and other discovered game internals.
 
-**Milestone 2 — Networking: 🚧 Up next**
+**Milestone 2 — Networking: 🚧 In progress**
+
+Message protocol, Steam init handling, and a `SteamNetworkingSockets`-based P2P manager are built and verified solo (plugin loads, listens, no errors). What's left is the actual two-machine connection test — see [`PLAYTESTING.md`](PLAYTESTING.md) if you're helping test this, and grab the bundle from the [latest release](../../releases/latest).
 
 ## Milestones
 
 Work proceeds in order — later milestones aren't started until earlier ones run in-game.
 
 1. ✅ **Hello world** — BepInEx installed, plugin loads, logs to console, one trivial game method Harmony-patched to prove hooking works.
-2. ⬜ **Networking** — Steam P2P connection between two machines via friend ID; send/receive a chat message. Small message protocol (type byte + payload) defined early. Uses the game's own bundled `Steamworks.NET.dll` rather than adding a second Steam wrapper.
+2. 🚧 **Networking** — Steam P2P connection between two machines via friend ID; send/receive a chat message. Small message protocol (type byte + payload) defined early. Uses the game's own bundled `Steamworks.NET.dll` rather than adding a second Steam wrapper.
 3. ⬜ **Ghost player** — render the remote player as floating hands/head (maybe a simple oval body), VR-puppet style, mirroring their movement in the same kitchen level.
 4. ⬜ **One synced object** — a single tomato both players can pick up, move, and throw. Solves ownership handoff, the hardest single problem in the project. Gets rock-solid before generalizing.
 5. ⬜ **General object sync** — extend to all interactables using the awake-objects-only strategy.
@@ -43,12 +45,14 @@ Work proceeds in order — later milestones aren't started until earlier ones ru
 CookingSimMP/
 ├── CLAUDE.md                    project instructions / constraints / architecture decisions
 ├── NOTES.md                     discovered game internals, patch targets, gotchas (running log)
+├── PLAYTESTING.md               setup steps for a second player helping test networking
 ├── CookingSimMP.slnx            solution
 ├── Directory.Build.props        centralizes the game install path (overridable via COOKINGSIM_GAME_DIR)
 ├── src/
 │   └── CookingSimMP/
 │       ├── CookingSimMP.csproj
-│       └── Plugin.cs            BepInEx plugin entry point + Harmony patches
+│       ├── Plugin.cs            BepInEx plugin entry point + Harmony patches
+│       └── Networking/          message protocol + Steam P2P manager (Milestone 2)
 └── decompiled/                  gitignored — local-only decompiled game source, regenerate as needed
 ```
 
