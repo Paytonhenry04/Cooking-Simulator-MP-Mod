@@ -10,6 +10,8 @@ Built for two players (me and one friend) to actually play together, and doublin
 
 **Architecture, in short:** host-authoritative physics. The host runs the real simulation; on the client, remote-synced rigidbodies go kinematic and interpolate toward host-reported transforms. Only objects that are awake or recently interacted with get synced — never the whole scene at once. When a client grabs an object, it requests ownership from the host, simulates it locally while held, and streams transforms back.
 
+> **Just want to help test it?** See [`PLAYTESTING.md`](PLAYTESTING.md) — download a ready-to-extract bundle, no dev tools required. (The "Building from source" section further down is for development, not testing.)
+
 ## Progress
 
 **Milestone 1 — Hello world: ✅ Done**
@@ -56,7 +58,9 @@ CookingSimMP/
 └── decompiled/                  gitignored — local-only decompiled game source, regenerate as needed
 ```
 
-## Getting started
+## Building from source
+
+*(This section is for development, not for testing — if you just want to help playtest, see [`PLAYTESTING.md`](PLAYTESTING.md) instead.)*
 
 **Requirements**
 - A licensed copy of Cooking Simulator on Steam
