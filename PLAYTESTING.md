@@ -14,7 +14,8 @@ We're just checking that two computers can connect to each other through Steam a
    - To find that folder: right-click Cooking Simulator in your Steam library → **Manage** → **Browse local files**.
    - After extracting, that folder should now also contain a `BepInEx` folder, a `winhttp.dll` file, and a `doorstop_config.ini` file alongside `CookingSim.exe`.
 4. Launch Cooking Simulator normally through Steam.
-5. Just leave it sitting at the main menu. That's it — nothing else to do on your end.
+5. If Windows Firewall pops up asking whether to allow the game to communicate on networks — click **Allow**. This is expected the first time, since this test involves actual network connections.
+6. Just leave it sitting at the main menu. That's it — nothing else to do on your end.
 
 ## What I need from you
 
