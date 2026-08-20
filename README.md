@@ -18,7 +18,7 @@ BepInEx is installed, the plugin loads, and a Harmony patch on the game's own co
 
 **Milestone 2 — Networking: 🚧 In progress**
 
-Message protocol, Steam init handling, and a `SteamNetworkingSockets`-based P2P manager are built and verified solo (plugin loads, listens, no errors). What's left is the actual two-machine connection test — see [`PLAYTESTING.md`](PLAYTESTING.md) if you're helping test this, and grab the bundle from the [latest release](../../releases/latest).
+Message protocol, Steam init handling, and a `SteamNetworkingSockets`-based P2P manager are built and verified solo (plugin loads, listens, no errors). What's left is the actual two-machine connection test — see [`PLAYTESTING.md`](PLAYTESTING.md) if you're helping test this, and grab the bundle from the [latest release](https://github.com/Paytonhenry04/Cooking-Simulator-MP-Mod/releases/latest).
 
 ## Milestones
 

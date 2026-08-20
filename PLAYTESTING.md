@@ -9,7 +9,7 @@ We're just checking that two computers can connect to each other through Steam a
 ## Setup
 
 1. Make sure you own **Cooking Simulator** on Steam and it's installed.
-2. Download the bundle from the latest release on this repo: **[Releases page](../../releases/latest)** — grab the `.zip` file attached to it.
+2. Download the bundle from the latest release: **[github.com/Paytonhenry04/Cooking-Simulator-MP-Mod/releases/latest](https://github.com/Paytonhenry04/Cooking-Simulator-MP-Mod/releases/latest)** — grab the `.zip` file attached to it (`CookingSimMP-BepInEx-bundle-v0.2.0.zip`).
 3. Extract the zip directly into your Cooking Simulator install folder — the same folder that contains `CookingSim.exe`.
    - To find that folder: right-click Cooking Simulator in your Steam library → **Manage** → **Browse local files**.
    - After extracting, that folder should now also contain a `BepInEx` folder, a `winhttp.dll` file, and a `doorstop_config.ini` file alongside `CookingSim.exe`.
