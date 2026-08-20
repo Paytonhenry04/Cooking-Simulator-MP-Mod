@@ -28,6 +28,14 @@
       <HintPath>$(ManagedDir)\Assembly-CSharp.dll</HintPath>
       <Private>false</Private>
     </Reference>
+    <Reference Include="Steamworks.NET">
+      <HintPath>$(ManagedDir)\Steamworks.NET.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Unity.BC.GamingPlatform">
+      <HintPath>$(ManagedDir)\Unity.BC.GamingPlatform.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
 
     <!-- UnityEngine core modules -->
     <Reference Include="UnityEngine">
@@ -36,6 +44,10 @@
     </Reference>
     <Reference Include="UnityEngine.CoreModule">
       <HintPath>$(ManagedDir)\UnityEngine.CoreModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.InputLegacyModule">
+      <HintPath>$(ManagedDir)\UnityEngine.InputLegacyModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>
