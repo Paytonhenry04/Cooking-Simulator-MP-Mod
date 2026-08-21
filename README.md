@@ -18,9 +18,13 @@ Built for two players (me and one friend) to actually play together, and doublin
 
 BepInEx is installed, the plugin loads, and a Harmony patch on the game's own code proves hooking works — verified end-to-end in-game, not just compiling. See [`NOTES.md`](NOTES.md) for the exact patch target, gotchas hit along the way (e.g. `Debug.Log` not reaching BepInEx's disk log by default), and other discovered game internals.
 
-**Milestone 2 — Networking: 🚧 In progress**
+**Milestone 2 — Networking: 🚧 Code done, live test pending**
 
 Message protocol, Steam init handling, and a `SteamNetworkingSockets`-based P2P manager are built and verified solo (plugin loads, listens, no errors). What's left is the actual two-machine connection test — see [`PLAYTESTING.md`](PLAYTESTING.md) if you're helping test this, and grab the bundle from the [latest release](https://github.com/Paytonhenry04/Cooking-Simulator-MP-Mod/releases/latest).
+
+**Milestone 3 — Ghost player: 🚧 Code done, live test pending**
+
+Player transform sync (head/hand/body pose) and a primitive-built ghost avatar are implemented and solo-verified (builds clean, protocol round-trip correct, no errors idling). Actually seeing it work — both live over the network and rendering correctly — is blocked on the same live two-player test as Milestone 2.
 
 ## Milestones
 
@@ -28,7 +32,7 @@ Work proceeds in order — later milestones aren't started until earlier ones ru
 
 1. ✅ **Hello world** — BepInEx installed, plugin loads, logs to console, one trivial game method Harmony-patched to prove hooking works.
 2. 🚧 **Networking** — Steam P2P connection between two machines via friend ID; send/receive a chat message. Small message protocol (type byte + payload) defined early. Uses the game's own bundled `Steamworks.NET.dll` rather than adding a second Steam wrapper.
-3. ⬜ **Ghost player** — render the remote player as floating hands/head (maybe a simple oval body), VR-puppet style, mirroring their movement in the same kitchen level.
+3. 🚧 **Ghost player** — render the remote player as floating hands/head (maybe a simple oval body), VR-puppet style, mirroring their movement in the same kitchen level.
 4. ⬜ **One synced object** — a single tomato both players can pick up, move, and throw. Solves ownership handoff, the hardest single problem in the project. Gets rock-solid before generalizing.
 5. ⬜ **General object sync** — extend to all interactables using the awake-objects-only strategy.
 6. ⬜ **Game state sync** — orders, timers, oven/stove states, score/money, level start/end.
@@ -54,7 +58,8 @@ CookingSimMP/
 │   └── CookingSimMP/
 │       ├── CookingSimMP.csproj
 │       ├── Plugin.cs            BepInEx plugin entry point + Harmony patches
-│       └── Networking/          message protocol + Steam P2P manager (Milestone 2)
+│       ├── Networking/          message protocol + Steam P2P manager (Milestone 2/3)
+│       └── Avatars/             remote ghost player avatar (Milestone 3)
 └── decompiled/                  gitignored — local-only decompiled game source, regenerate as needed
 ```
 
