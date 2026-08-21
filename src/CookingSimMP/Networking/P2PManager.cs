@@ -1,7 +1,9 @@
 using System;
 using System.Runtime.InteropServices;
 using BepInEx.Logging;
+using CookingSimMP.Avatars;
 using Steamworks;
+using UnityEngine.SceneManagement;
 
 namespace CookingSimMP.Networking
 {
@@ -12,7 +14,12 @@ namespace CookingSimMP.Networking
     // See NOTES.md "Milestone 2 - Steam init & P2P API" for the full writeup.
     internal sealed class P2PManager : IDisposable
     {
-        private const int SendFlags = Steamworks.Constants.k_nSteamNetworkingSend_Reliable;
+        private const int ReliableSendFlags = Steamworks.Constants.k_nSteamNetworkingSend_Reliable;
+        // Transform snapshots are superseded by the next one - no need for Reliable's
+        // retransmit/ordering guarantees, which would let a stalled link build an
+        // ever-growing backlog of now-useless old poses. NoDelay skips Nagle-style
+        // micro-batching, which matters for this small/frequent/latency-sensitive stream.
+        private const int TransformSendFlags = Steamworks.Constants.k_nSteamNetworkingSend_UnreliableNoDelay;
         private const int MaxMessagesPerPoll = 16;
 
         private ManualLogSource _log;
@@ -20,12 +27,14 @@ namespace CookingSimMP.Networking
         private HSteamNetConnection _activeConnection = HSteamNetConnection.Invalid;
         private bool _connected;
         private Callback<SteamNetConnectionStatusChangedCallback_t> _statusCallback;
+        private RemoteGhostAvatar _remoteGhost;
 
         internal void Initialize(ManualLogSource log)
         {
             _log = log;
             _listenSocket = SteamNetworkingSockets.CreateListenSocketP2P(0, 0, null);
             _statusCallback = Callback<SteamNetConnectionStatusChangedCallback_t>.Create(OnConnectionStatusChanged);
+            SceneManager.sceneLoaded += OnSceneLoaded;
             _log.LogInfo($"P2PManager initialized, listening (socket={_listenSocket}).");
         }
 
@@ -54,11 +63,28 @@ namespace CookingSimMP.Networking
             }
 
             byte[] data = ChatMessage.Encode(text);
-            SendRaw(data);
+            SendRaw(data, ReliableSendFlags);
+        }
+
+        internal void SendPlayerTransform(PlayerTransformPayload payload)
+        {
+            // Deliberately does NOT call ConnectTo() if disconnected, unlike SendChat -
+            // transform sync is passive/continuous and must not spam ConnectP2P() every tick.
+            // Connection initiation stays tied to the explicit F6 chat action for now.
+            if (!_connected)
+            {
+                return;
+            }
+
+            SendRaw(PlayerTransformMessage.Encode(payload), TransformSendFlags);
         }
 
         internal void Shutdown()
         {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            _remoteGhost?.Destroy();
+            _remoteGhost = null;
+
             _statusCallback?.Dispose();
             _statusCallback = null;
 
@@ -89,13 +115,13 @@ namespace CookingSimMP.Networking
             _activeConnection = SteamNetworkingSockets.ConnectP2P(ref identity, 0, 0, null);
         }
 
-        private void SendRaw(byte[] data)
+        private void SendRaw(byte[] data, int sendFlags)
         {
             GCHandle handle = GCHandle.Alloc(data, GCHandleType.Pinned);
             try
             {
                 EResult result = SteamNetworkingSockets.SendMessageToConnection(
-                    _activeConnection, handle.AddrOfPinnedObject(), (uint)data.Length, SendFlags, out _);
+                    _activeConnection, handle.AddrOfPinnedObject(), (uint)data.Length, sendFlags, out _);
                 if (result != EResult.k_EResultOK)
                 {
                     _log.LogWarning($"SendMessageToConnection failed: {result}");
@@ -126,6 +152,11 @@ namespace CookingSimMP.Networking
                             break;
                         case MessageType.Handshake:
                             _log.LogInfo("[Handshake] received.");
+                            break;
+                        case MessageType.PlayerTransform:
+                            PlayerTransformPayload payload = PlayerTransformMessage.Decode(reader);
+                            _remoteGhost ??= new RemoteGhostAvatar();
+                            _remoteGhost.UpdateFromPayload(payload);
                             break;
                         default:
                             _log.LogWarning($"Unrecognized message type: {type}");
@@ -176,6 +207,15 @@ namespace CookingSimMP.Networking
                     }
                     break;
             }
+        }
+
+        private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            // The remote ghost only makes sense in whatever level the local player is
+            // currently in - let it lazily recreate rather than persisting stale state
+            // (or a floating avatar) across a scene change.
+            _remoteGhost?.Destroy();
+            _remoteGhost = null;
         }
     }
 }

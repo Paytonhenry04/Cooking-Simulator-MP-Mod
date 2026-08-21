@@ -4,7 +4,8 @@ namespace CookingSimMP.Networking
     {
         Handshake = 0,
         Chat = 1,
-        // Reserved for later milestones: PlayerTransform, ObjectOwnershipRequest,
+        PlayerTransform = 2,
+        // Reserved for later milestones: ObjectOwnershipRequest,
         // ObjectTransformUpdate, GameStateSync, etc.
     }
 }

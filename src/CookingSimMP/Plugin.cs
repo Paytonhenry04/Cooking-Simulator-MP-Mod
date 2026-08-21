@@ -2,6 +2,7 @@ using System;
 using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Logging;
+using CookingSimMP.Avatars;
 using CookingSimMP.Networking;
 using CS.GUI;
 using HarmonyLib;
@@ -21,7 +22,13 @@ namespace CookingSimMP
 
         private Harmony _harmony;
         private P2PManager _p2p;
+        private PlayerSyncManager _playerSync;
         private bool _p2pInitialized;
+
+        // TEMP: local-loopback visual check for the ghost avatar, no networking involved -
+        // feeds the local player's own transforms into a local ghost so its construction/
+        // update logic can be eyeballed solo. Remove once confirmed (see NOTES.md).
+        private RemoteGhostAvatar _debugLocalGhost;
 
         private void Awake()
         {
@@ -39,6 +46,7 @@ namespace CookingSimMP
                 "SteamID64 of the friend to connect to. Leave empty to just listen.");
 
             _p2p = new P2PManager();
+            _playerSync = new PlayerSyncManager(_p2p);
         }
 
         private void Update()
@@ -72,6 +80,7 @@ namespace CookingSimMP
             }
 
             _p2p.Update();
+            _playerSync.Update(Time.deltaTime);
 
             if (Input.GetKeyDown(KeyCode.F6))
             {
@@ -85,10 +94,28 @@ namespace CookingSimMP
                     Log.LogWarning("TargetFriendSteamId64 is not set (or invalid) in the config - nothing to send to.");
                 }
             }
+
+            // TEMP: F8 spawns/updates a local ghost from our own transforms (no network
+            // involved) to visually confirm RemoteGhostAvatar's construction and per-part
+            // positioning look right before relying on it for a real remote peer.
+            if (Input.GetKeyDown(KeyCode.F8) && Player.Me != null && Camera.main != null)
+            {
+                _debugLocalGhost ??= new RemoteGhostAvatar();
+                Transform hand = Player.Me.rightHand;
+                Transform body = Player.Me.transform;
+                var payload = new PlayerTransformPayload(
+                    headPosition: Camera.main.transform.position, headRotation: Camera.main.transform.rotation,
+                    handPosition: hand != null ? hand.position : Camera.main.transform.position,
+                    handRotation: hand != null ? hand.rotation : Camera.main.transform.rotation,
+                    bodyPosition: body.position, bodyYaw: body.eulerAngles.y);
+                _debugLocalGhost.UpdateFromPayload(payload);
+                Log.LogInfo("[Diag] Local debug ghost updated from own transforms.");
+            }
         }
 
         private void OnDestroy()
         {
+            _debugLocalGhost?.Destroy();
             _p2p?.Shutdown();
         }
     }
